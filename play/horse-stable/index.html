@@ -48,7 +48,7 @@ input[type=range]{padding:0}
 #hud.on{display:block}
 .tl{position:absolute;left:12px;top:10px;font-size:clamp(16px,3.6vw,28px);line-height:1.15}
 .tr{position:absolute;right:12px;top:10px;text-align:right;font-size:clamp(13px,2.6vw,20px)}
-#item{display:inline-grid;place-items:center;width:clamp(58px,10vw,86px);height:clamp(58px,10vw,86px);border:3px solid #fff;background:rgba(0,0,0,.45);font-size:clamp(10px,1.7vw,13px);text-align:center;padding:4px;line-height:1.1;margin-top:6px}
+.slots{display:flex;gap:8px;justify-content:flex-end}.lab{font-size:10px;margin-top:6px}#hSlap{font-size:12px;margin-top:6px}.item{display:inline-grid;place-items:center;width:clamp(58px,10vw,86px);height:clamp(58px,10vw,86px);border:3px solid #fff;background:rgba(0,0,0,.45);font-size:clamp(10px,1.7vw,13px);text-align:center;padding:4px;line-height:1.1;margin-top:6px}
 .bl{position:absolute;left:12px;bottom:14px;width:min(44vw,320px)}
 .stam{height:16px;border:3px solid #fff;background:rgba(0,0,0,.5)}
 .stam span{display:block;height:100%;background:linear-gradient(90deg,#ff2f8e,#ffd400,#27e5ff)}
@@ -64,8 +64,8 @@ input[type=range]{padding:0}
 #touch{position:absolute;inset:auto 0 0 0;height:42%;display:none;z-index:6;pointer-events:none}
 #touch.on{display:block}
 #touch button{pointer-events:auto;position:absolute;bottom:18px;width:76px;height:76px;border-radius:50%;border:3px solid #fff;background:rgba(0,0,0,.35);color:#fff;font:700 13px Silkscreen,monospace;touch-action:none}
-.touch .bl{left:50%;transform:translateX(-50%);top:34px;bottom:auto;width:min(40vw,300px)}.touch #prog{top:10px}
-#tL{left:14px}#tR{left:100px}#tJ{right:14px;bottom:100px!important}#tS{right:100px}#tI{right:14px}
+.touch .bl{left:12px;transform:none;top:74px;bottom:auto;width:min(36vw,260px)}.touch .item{width:56px;height:56px;font-size:9px}.touch #prog{top:10px}
+#tL{left:14px}#tR{left:100px}#tJ{right:14px;bottom:100px!important}#tS{right:100px}#tI{right:14px;font-size:10px!important}#tK{right:100px;bottom:100px!important;font-size:10px!important}#tB{left:57px;bottom:100px!important}
 #result .big{font-size:20px;margin:10px 0}
 table{border-collapse:collapse;width:100%;margin-top:12px;font-size:14px}
 td,th{border-bottom:1px solid #b5b093;padding:6px;text-align:left}
@@ -87,19 +87,20 @@ tr.me td{font-weight:700;background:#f6f1d8}
   <div class="sub">A Horse STABLE product.</div>
   <div class="menu">
     <button class="main" id="bStart">Begin Realistic Simulation</button>
+    <button id="bCup">Circuit Cup (3 races, test)</button>
     <button id="bTut">Wagering Tutorial (Recommended)</button>
     <button id="bOpt">Options</button>
     <button id="bQuit">Exit</button>
   </div>
   <div class="sub" style="margin:-10px 0 18px;line-height:1.7">Realistic (AI-generated) controls and probably good gameplay.<br>Stable framerate (or not).<br>Extensively planned (very little) core gameplay.<br>Elite budget graphics.</div>
   <div class="calm" id="calm">All registered horses are currently accounted for.</div>
-  <div class="note">Private test build. Placeholder art. Keyboard: A/D or arrows steer, Space jump, Shift sprint, E item. Gamepad and touch work too.</div>
+  <div class="note">Private test build. Placeholder art. Keyboard: A/D or arrows steer, Space jump, Shift sprint, E horse item, Q jockey item, F booty slap. Gamepad and touch work too.</div>
 </div></div>
 
 <div id="opts" class="scr dull"><div class="wrap">
   <h1>Options</h1>
   <form id="optForm" onsubmit="return false">
-    <label>True Simulation Mode<select id="oTsm"><option value="0">Off (recommended)</option><option value="1">On</option></select></label>
+    <label>True Simulation Mode <span id="tsmLock" style="color:#8a3b2a"></span><select id="oTsm"><option value="0">Off (recommended)</option><option value="1">On</option></select></label>
     <label>Flashing lights<select id="oFlash"><option value="1">On</option><option value="0">Off</option></select></label>
     <label>Screen shake<select id="oShake"><option value="1">Normal</option><option value="0.4">Low</option><option value="0">Off</option></select></label>
     <label>Sound<select id="oSound"><option value="1">On</option><option value="0">Off</option></select></label>
@@ -138,6 +139,9 @@ tr.me td{font-weight:700;background:#f6f1d8}
   <h1>Select Your Horse</h1>
   <div class="sub">Stats are verified by an independent stable.</div>
   <div class="cards" id="cards"></div>
+  <h1 style="font-size:28px;margin-top:26px">Select Your Jockey</h1>
+  <div class="sub">Jockey stats add to your horse's stats.</div>
+  <div class="cards" id="jcards"></div>
   <div class="row"><button class="main" id="bRace">Proceed to Post</button><button id="bPickBack">Back</button></div>
 </div></div>
 
@@ -146,19 +150,20 @@ tr.me td{font-weight:700;background:#f6f1d8}
   <div class="big" id="resLine"></div>
   <table id="resTable"></table>
   <div class="note">Simulation accuracy: 100%.</div>
+  <div class="row" id="cupRow" style="display:none"><button class="main" id="bNext">Next race</button></div>
   <div class="row"><button class="main" id="bAgain">Race again</button><button id="bChange">Change horse</button><button id="bMenu">Main menu</button></div>
 </div></div>
 
 <div id="hud">
   <div class="tl"><div id="hPos">1st</div><div id="hLap" style="font-size:.6em">LAP 1/3</div></div>
   <div id="prog"></div>
-  <div class="tr"><div id="hMoney">$0</div><div id="item">NO ITEM</div></div>
+  <div class="tr"><div id="hMoney">$0</div><div class="slots"><div><div class="lab">HORSE (E)</div><div id="itemH" class="item">-</div></div><div><div class="lab">JOCKEY (Q)</div><div id="itemJ" class="item">-</div></div></div><div id="hSlap">BOOTY SLAPS 0/6 (F)</div></div>
   <div id="shout"></div>
   <div id="peek"></div>
   <div class="bl"><div style="font-size:12px">STAMINA</div><div class="stam"><span id="hStam"></span></div></div>
   <div id="tsm"></div>
 </div>
-<div id="touch"><button id="tL">◀</button><button id="tR">▶</button><button id="tS">RUN</button><button id="tJ">JUMP</button><button id="tI">ITEM</button></div>
+<div id="touch"><button id="tL">◀</button><button id="tR">▶</button><button id="tS">RUN</button><button id="tJ">JUMP</button><button id="tI">HORSE ITEM</button><button id="tK">JOCKEY ITEM</button><button id="tB">SLAP</button></div>
 </div>
 
 <script src="lib/three.min.js"></script>
@@ -179,10 +184,18 @@ const HORSES={
  candy:{name:'Sugar Crash',kind:'Candy Horse',desc:'Quick and sweet. Falls apart during the race.',base:42,sprint:1.45,stam:1,turn:1.1,pay:1.2,body:0xff6fb5,mane:0xffffff,w:1},
  pinata:{name:'Party Favor',kind:'Piñata Pegasus',desc:'Very agile. Bursts apart when hit. Triple money for a win.',base:41,sprint:1.45,stam:1,turn:1.7,pay:3,body:0x33ddff,mane:0xffd400,w:1},
  stable:{name:'Stable Horse',kind:'Stable Horse',desc:'The least stable horse. Noodle legs and awful steering, until it sprints upright like a person with perfect control.',base:38,sprint:1.6,stam:.85,turn:1,pay:1.5,body:0xc9a27a,mane:0x5a3b22,w:1},
+ peeta:{name:'PEETA',kind:'Skinless Horse',desc:'No skin. Slabs of meat. Big googly eyes. Please do not ask.',base:39.5,sprint:1.5,stam:1,turn:1.15,pay:1,body:0xc8404a,mane:0xf3e3d3,w:1.1},
  unicorn:{name:'Sir Glimmer',kind:'Unicorn',desc:'Glows. Sparkles. Extremely average.',base:40,sprint:1.45,stam:1,turn:1,pay:1,body:0xf4f0ff,mane:0xc78bff,w:1},
  rainbow:{name:'Prism Blaster',kind:'Rainbow Horse',desc:'Sprinting sprays a rainbow that slows horses behind it.',base:39,sprint:1.5,stam:.9,turn:1,pay:1,body:0xffffff,mane:0xff3355,w:1},
  liberty:{name:'Star Spangled Stampede',kind:'Laser Tail',desc:'Its tail is a ribbon of red and white lasers.',base:40,sprint:1.5,stam:1,turn:1,pay:1,body:0x2846a8,mane:0xffffff,w:1}};
-const PLAYABLE=['fat','candy','pinata','stable'];
+const PLAYABLE=['fat','candy','pinata','stable','peeta'];
+const JOCKEYS={bob:{name:'Big Boy Bob',note:'Tiny.',spd:1,acc:1,hnd:-2,wgt:-2,size:.45},
+ carl:{name:'Carl',note:'Just Carl.',spd:0,acc:0,hnd:0,wgt:0},bill:{name:'Bill',note:'Has opinions about hay.',spd:1,acc:-1,hnd:0,wgt:0},
+ jim:{name:'Jim',note:'Forgot his helmet at home.',spd:-1,acc:1,hnd:1,wgt:-1,nohat:1},lester:{name:'Lester',note:'Sighs a lot.',spd:0,acc:-1,hnd:1,wgt:1},
+ dick:{name:'Dick',note:'Face not approved for broadcast.',spd:1,acc:0,hnd:-1,wgt:0,mosaic:1},
+ keyboard:{name:'Keyboard',note:'Sticky keys.',spd:-1,acc:2,hnd:-1,wgt:-1,col:0x333333},desk:{name:'Desk',note:'Heavy. Sturdy. Mostly a desk.',spd:-1,acc:-2,hnd:0,wgt:2,col:0x8a5a2b},
+ couch:{name:'Couch',note:'Comfortable. Unmotivated.',spd:-2,acc:-1,hnd:1,wgt:2,col:0x6b7f4a},robotjox:{name:'Robot Jox',note:'Beep. Unlicensed.',spd:1,acc:1,hnd:-1,wgt:1,robot:1}};
+let chosenJ=store.get('jockey','carl');if(!JOCKEYS[chosenJ])chosenJ='carl';
 let chosen=store.get('horse','fat'); if(!PLAYABLE.includes(chosen)) chosen='fat';
 let money=store.get('money',0);
 
@@ -219,7 +232,10 @@ const TX={
  barn:tex(32,(x,n)=>{x.fillStyle='#b3262d';x.fillRect(0,0,n,n);for(let i=0;i<n;i+=4){x.fillStyle='#8f1c22';x.fillRect(i,0,1,n)}x.strokeStyle='#f4eee0';x.lineWidth=2;x.strokeRect(4,8,24,22);x.beginPath();x.moveTo(4,8);x.lineTo(28,30);x.moveTo(28,8);x.lineTo(4,30);x.stroke()}),
  wood:tex(16,(x,n)=>{speck(x,n,'#f1ece0',['#d9d2c2','#fffaf0','#cfc6b3'],.3);x.fillStyle='#bdb39d';x.fillRect(0,7,n,1)}),
  leaf:tex(16,(x,n)=>speck(x,n,'#2f8a2a',['#246f20','#3ea336','#1c5a18','#58b84a'],.7)),
- crate:tex(16,(x,n)=>{x.fillStyle='#ff2fd0';x.fillRect(0,0,n,n);x.fillStyle='#ffd400';x.font='bold 13px monospace';x.fillText('?',4,13);x.strokeStyle='#fff';x.strokeRect(.5,.5,n-1,n-1)}),
+ crateR:tex(16,(x,n)=>{x.fillStyle='#ff2fd0';x.fillRect(0,0,n,n);x.fillStyle='#ffd400';x.font='bold 13px monospace';x.fillText('?',4,13);x.strokeStyle='#fff';x.strokeRect(.5,.5,n-1,n-1)}),
+ crateH:tex(16,(x,n)=>{x.fillStyle='#ff7a00';x.fillRect(0,0,n,n);x.fillStyle='#3b2414';x.fillRect(4,5,7,4);x.fillRect(9,2,3,5);x.fillRect(4,9,1,4);x.fillRect(10,9,1,4);x.strokeStyle='#fff';x.strokeRect(.5,.5,n-1,n-1)}),
+ crateJ:tex(16,(x,n)=>{x.fillStyle='#27c5ff';x.fillRect(0,0,n,n);x.fillStyle='#f0c8a0';x.fillRect(6,2,4,4);x.fillStyle='#ffffff';x.fillRect(5,1,6,2);x.fillStyle='#ff2f8e';x.fillRect(5,6,6,6);x.strokeStyle='#fff';x.strokeRect(.5,.5,n-1,n-1)}),
+ mosaic:tex(8,(x,n)=>{for(let i=0;i<n;i++)for(let j=0;j<n;j++){x.fillStyle=pick(['#f0c8a0','#d9a47a','#c48862','#f7d7b5','#b07050']);x.fillRect(i,j,1,1)}}),
  ramp:tex(16,(x,n)=>{for(let i=0;i<n;i++){x.fillStyle=(i>>2)&1?'#ff7a00':'#ffd400';x.fillRect(0,i,n,1)}})};
 const tmats={};
 function tmat(name,c){const k=name+'|'+(c||0xffffff);if(!tmats[k])tmats[k]=psx(new THREE.MeshLambertMaterial({map:TX[name],color:c||0xffffff}));return tmats[k]}
@@ -256,8 +272,8 @@ function animStable(g,p,t,air){const up=g.userData.upright;if(!p.trunk)return;
   p.trunk.rotation.x=Math.sin(t*5)*.12;p.trunk.rotation.z=Math.sin(t*3.3)*.25;p.trunk.position.set(Math.sin(t*2.1)*.3,1.6+Math.sin(t*9)*.2,0);p.head.rotation.x=Math.sin(t*4)*.4;
   p.legs.forEach((l,i)=>{l.position.copy(p.legHome[i]);const w=t*(7+i*1.7);l.rotation.x=Math.sin(w)*1.3;l.rotation.z=Math.sin(w*.7+i)*.6;l.scale.set(1,.8+Math.sin(w*1.3)*.35,1)});
   if(p.tail)p.tail.rotation.y=Math.sin(t*11)*.9}}
-function makeHorse(id,realistic){
- const H=HORSES[id]||HORSES.unicorn,g=new THREE.Group(),w=H.w||1;
+function makeHorse(id,realistic,jid){
+ const J=JOCKEYS[jid]||{};const H=HORSES[id]||HORSES.unicorn,g=new THREE.Group(),w=H.w||1;
  const body=realistic?0x6b4a2f:H.body,mane=realistic?0x2a1c10:H.mane;
  const parts={legs:[],pieces:[]};
  const trunk=new THREE.Group();trunk.position.y=1.75;g.add(trunk);parts.trunk=trunk;
@@ -265,6 +281,7 @@ function makeHorse(id,realistic){
    const rs=[.42,.56,.6,.56,.44];for(let i=0;i<5;i++){const p=cyl(rs[i],i<4?rs[i+1]:.3,.5,10,cs[i]);p.rotation.x=Math.PI/2;p.position.z=-.95+i*.48;trunk.add(p);parts.pieces.push(p);
      if(id==='pinata'){const f=cyl(rs[i]+.06,rs[i]+.06,.1,10,cs[(i+2)%5]);f.rotation.x=Math.PI/2;f.position.z=p.position.z+.22;trunk.add(f)}}
    if(id==='candy'){const sk=cyl(.14,.14,2.1,6,0xf2efe2);sk.rotation.x=Math.PI/2;trunk.add(sk);for(let i=0;i<4;i++){const rb=cyl(.32,.32,.06,8,0xf2efe2);rb.rotation.x=Math.PI/2;rb.position.z=-.6+i*.4;trunk.add(rb)}parts.skel=sk}}
+ else if(id==='peeta'&&!realistic){for(let i=0;i<4;i++){const sl=box(1.15-(i%2)*.1,1.05,.55,i%2?0xb8323c:0xd04850);sl.position.z=-.85+i*.57;sl.rotation.z=(i%2?.06:-.06);trunk.add(sl);parts.pieces.push(sl);const fat=box(1.2,.12,.5,0xf3e3d3);fat.position.set(0,.2-(i%2)*.3,-.85+i*.57);trunk.add(fat)}}
  else{const b=ball(1,10,8,body,id==='unicorn'&&!realistic?.3:0);b.scale.set(.62*w,.6*(id==='fat'?1.35:1),1.28);trunk.add(b);parts.pieces.push(b)}
  const neckC=id==='candy'?0xffffff:id==='pinata'?0xff3fa4:body;
  const neck=cyl(.24,.36,1.2,7,neckC);neck.position.set(0,.62,-1.02);neck.rotation.x=-.55;trunk.add(neck);
@@ -272,6 +289,7 @@ function makeHorse(id,realistic){
  const skull=ball(.3,8,6,neckC);skull.scale.set(.9,1,1.1);head.add(skull);
  const muz=cyl(.15,.24,.75,7,neckC);muz.rotation.x=Math.PI/2+.25;muz.position.set(0,-.12,-.42);head.add(muz);
  const nose=ball(.13,6,4,realistic?0x2a1c10:0x222222);nose.position.set(0,-.2,-.8);head.add(nose);
+ if(id==='peeta'&&!realistic){parts.eyes=[];for(const ex of[-.2,.2]){const w_=ball(.2,8,6,0xffffff);w_.position.set(ex,.15,-.25);head.add(w_);const pu=ball(.09,6,4,0x111111);pu.position.set(ex,.15,-.43);head.add(pu);parts.eyes.push(pu)}}
  for(const ex of[-.14,.14]){const ear=new THREE.Mesh(geo('ear',()=>new THREE.ConeBufferGeometry(.08,.3,4)),mat(neckC));ear.position.set(ex,.32,.05);head.add(ear);const eye=ball(.05,4,3,0x111111);eye.position.set(ex*1.6,.06,-.2);head.add(eye)}
  for(let i=0;i<5;i++){const mn=ball(.16,5,4,mane);mn.scale.set(.6,1,1.2);mn.position.set(0,.55+i*.16,-.6-i*.2);trunk.add(mn)}
  const legC=id==='fat'?0x5a3420:(realistic?0x4a3321:mane===0xffffff?0xe8e8e8:mane);
@@ -287,11 +305,11 @@ function makeHorse(id,realistic){
  if(id==='rainbow'&&!realistic){const cs=[0xff3355,0xff9d00,0xffe600,0x38e85b,0x2aa9ff,0x8a4dff];cs.forEach((c,i)=>{const sb=ball(.15,5,4,c);sb.position.set(0,.62-i*.03,-.55+i*.25);trunk.add(sb)})}
  const saddle=cyl(.5*w,.5*w,.12,10,realistic?0x3a2a1a:0x222222);saddle.position.set(0,.55*(id==='fat'?1.35:1),-.05);trunk.add(saddle);
  const rider=new THREE.Group();rider.position.set(0,.62*(id==='fat'?1.35:1),-.1);trunk.add(rider);
- const rc=realistic?0x2f3a5a:[0xffd400,0x27e5ff,0xff2f8e,0x7dff5a,0xff7a00][Math.abs(id.charCodeAt(0)+id.length)%5];
+ const rc=realistic?0x2f3a5a:J.robot?0xaab4c0:J.col||[0xffd400,0x27e5ff,0xff2f8e,0x7dff5a,0xff7a00][Math.abs((jid||id).charCodeAt(0)+(jid||id).length)%5];if(J.size)rider.scale.setScalar(J.size);
  const tor=cyl(.2,.26,.7,7,rc);tor.position.set(0,.4,.05);tor.rotation.x=-.35;rider.add(tor);
  for(const sx of[-.3,.3]){const arm=cyl(.07,.07,.55,5,rc);arm.position.set(sx,.42,-.2);arm.rotation.x=-1.1;rider.add(arm);const lg=cyl(.09,.08,.6,5,realistic?0xe8e4d8:0xffffff);lg.position.set(sx*1.2,.0,.0);lg.rotation.z=sx>0?-.5:.5;rider.add(lg)}
- const rh=ball(.2,7,5,0xf0c8a0);rh.position.set(0,.88,-.1);rider.add(rh);
- const hat=new THREE.Mesh(geo('helm',()=>new THREE.SphereBufferGeometry(.23,8,4,0,Math.PI*2,0,Math.PI/2)),mat(realistic?0x222222:0xffffff));hat.position.set(0,.92,-.1);rider.add(hat);
+ const rh=J.robot?box(.36,.36,.36,0xaab4c0,.2):J.mosaic?tmesh(geo('mosb',()=>new THREE.BoxBufferGeometry(.4,.4,.4)),'mosaic'):ball(.2,7,5,0xf0c8a0);rh.position.set(0,.88,-.1);rider.add(rh);
+ const hat=new THREE.Mesh(geo('helm',()=>new THREE.SphereBufferGeometry(.23,8,4,0,Math.PI*2,0,Math.PI/2)),mat(realistic?0x222222:0xffffff));hat.position.set(0,.92,-.1);if(!J.nohat&&!J.robot)rider.add(hat);if(J.robot){const an=cyl(.02,.02,.4,4,0xff2020,1);an.position.set(0,1.2,-.1);rider.add(an)}
  parts.rider=rider;if(id==='stable'&&!realistic){parts.stable=true;parts.legHome=parts.legs.map(l=>l.position.clone())}
  g.userData.parts=parts;return g;
 }
@@ -300,7 +318,7 @@ function animHorse(g,t,run,air){const p=g.userData.parts;if(!p)return;if(p.stabl
  p.trunk.position.y=1.7+(run&&!air?Math.abs(Math.sin(t*f))*.25:0);p.trunk.rotation.x=run?Math.sin(t*f)*.05:0;
  if(p.wings)p.wings.forEach((w,i)=>w.rotation.z=(i?-1:1)*Math.sin(t*16)*.6);
  if(p.sparks)p.sparks.forEach((s,i)=>{s.position.set(Math.sin(t*3+i)*1.2,Math.cos(t*4+i*2)*1+.5,Math.cos(t*3+i)*1.6);s.visible=((t*8+i)|0)%2===0});
- if(p.tail)p.tail.rotation.y=Math.sin(t*6)*.3}
+ if(p.tail)p.tail.rotation.y=Math.sin(t*6)*.3;if(p.eyes)p.eyes.forEach((e,i)=>{e.position.x=(i?.2:-.2)+Math.sin(t*23+i*2)*.07;e.position.y=.15+Math.cos(t*19+i)*.07})}
 
 // ---------------- debris / fx
 const fx=[];
@@ -322,11 +340,11 @@ function signTex(types,big){const c=document.createElement('canvas');c.width=96;
 const HZ={bale:{w:1.6,make:()=>{const g=new THREE.Group();const m=tmesh(geo('bale',()=>new THREE.CylinderBufferGeometry(1,1,2.4,12,1)),'hay');m.rotation.z=Math.PI/2;m.position.y=1;g.add(m);return g}},
  mud:{w:2.6,make:()=>{const m=cyl(2.6,2.6,.08,10,0x5a3a1c);m.scale.z=.7;m.position.y=.05;return m}},
  ramp:{w:2.4,make:()=>{const g=new THREE.Group();const m=tmesh(geo('rampg',()=>new THREE.BoxBufferGeometry(4.6,.5,4)),'ramp');m.rotation.x=.33;m.position.y=.7;g.add(m);return g}},
- box:{w:1.4,make:()=>{const m=tmesh(geo('crateg',()=>new THREE.BoxBufferGeometry(1.5,1.5,1.5)),'crate');m.position.y=1.5;m.rotation.set(.6,.6,0);return m}},
+ box:{w:1.4,make:h=>{const m=tmesh(geo('crateg',()=>new THREE.BoxBufferGeometry(1.5,1.5,1.5)),'crate'+(h&&h.kind||'R'));m.position.y=1.5;m.rotation.set(.6,.6,0);return m}},
  boost:{w:2,make:()=>{const g=new THREE.Group();for(let i=0;i<3;i++){const m=new THREE.Mesh(geo('chev',()=>new THREE.ConeBufferGeometry(1.4,1,3)),mat([0xff2f8e,0xffd400,0x27e5ff][i],.8));m.rotation.x=-Math.PI/2;m.scale.y=.08;m.position.set(0,.08,-i*1.1);g.add(m)}return g}},
  barn:{w:3.2,make:()=>barnMesh(1.1)}};
 function barnMesh(k){const g=new THREE.Group();const b=tmesh(geo('barnb',()=>new THREE.BoxBufferGeometry(6,4,5)),'barn');b.position.y=2;g.add(b);const r=new THREE.Mesh(geo('barnr',()=>{const sh=new THREE.CylinderBufferGeometry(3.6,3.6,5.4,3);return sh}),mat(0x6b2a1a));r.rotation.z=Math.PI/2;r.rotation.y=Math.PI/2;r.position.y=4.9;r.scale.set(1,1,.6);g.add(r);g.scale.setScalar(k);return g}
-function addHaz(type,s,x,extra){const h=Object.assign({type,s,x,w:HZ[type].w,alive:true},extra||{});h.m=HZ[type].make();place(h.m,s,x);world.add(h.m);haz.push(h);return h}
+function addHaz(type,s,x,extra){const h=Object.assign({type,s,x,w:HZ[type].w,alive:true},extra||{});h.m=HZ[type].make(h);place(h.m,s,x);world.add(h.m);haz.push(h);return h}
 function buildTrack(){
  if(world)scene.remove(world);world=new THREE.Group();scene.add(world);haz=[];splits=[];
  const gg=new THREE.PlaneBufferGeometry(600,600,40,40);{const uv=gg.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*75,uv.getY(i)*75)}const gm=psx(new THREE.MeshLambertMaterial({map:TX.grass,color:0xffffff,depthWrite:false}));const ground=new THREE.Mesh(gg,gm);ground.renderOrder=-1;ground.rotation.x=-Math.PI/2;ground.position.y=-.05;world.add(ground);world.userData.ground=ground;
@@ -340,7 +358,7 @@ function buildTrack(){
    })}
  // open road: light hazards and item rows
  for(let s=60;s<TOTAL-40;s+=9){if(splitAt(s)||splitAt(s+20)||splitAt(s-10))continue;
-   if(s%180<9){for(const x of[-9,-3,3,9])addHaz('box',s,x)}
+   if(s%180<9){[-9,-3,3,9].forEach((x,i)=>addHaz('box',s,x,{kind:['H','J','R','H','J'][(i+Math.floor(s/180))%5]}))}
    else if(R()<.33)addHaz(R()<.7?'bale':R()<.5?'mud':'ramp',s,rnd(-12,12))}
  // finish arch
  const arch=new THREE.Group();const p1=box(1,10,1,0xffffff),p2=p1.clone(),top=box(32,2,1,0xff2f8e,.6);p1.position.set(-16,5,0);p2.position.set(16,5,0);top.position.y=10;arch.add(p1,p2,top);
@@ -362,14 +380,15 @@ function trackTick(s0){if(!world||!world.userData.ground)return;for(let i=0;i<ch
 // ---------------- race state
 let racers=[],me=null,state='gate',insane=false,raceT=0,count=0,shake=0,lastMod=0,modT=0,peekFor=null,lowGrav=0,finishOrder=[],signs=[];
 const ITEMS=[{k:'blast',n:'RAINBOW BLAST'},{k:'peek',n:'PATH PEEK'},{k:'curse',n:'CURSE THE LEADER'},{k:'tele',n:'TELEPORT'},{k:'reroll',n:'HAZARD REROLL'},{k:'cannon',n:'CONFETTI CANNON'},{k:'barn',n:'EMERGENCY BARN'}];
-function stats(id){const H=Object.assign({},HORSES[id]);if(OPT.tsm){for(const k of['base','sprint','stam','turn'])H[k]*=rnd(.65,1.35)}return H}
-function newRacer(id,isMe,lane){const H=stats(id),g=makeHorse(id);scene.add(g);return{id,H,g,isMe,s:-lane*0.6-2,x:(lane-2.5)*4.2,v:0,vy:0,y:0,stam:1,stun:0,slow:0,boost:0,item:null,lane:-1,zone:null,done:false,place:0,aiItemT:rnd(2,6),aiSprint:0,aiTarget:0,cursed:false,burstT:0,candyT:12,laserCd:0,trailT:0,hits:0}}
+if(!store.get('circuitDone',false))OPT.tsm=0;
+function stats(id,jid){const H=Object.assign({},HORSES[id]),J=JOCKEYS[jid]||{};H.base+=(J.spd||0)*.8;H.turn*=1+(J.hnd||0)*.08;H.acc=1+(J.acc||0)*.15;H.wgt=J.wgt||0;H.jname=J.name||'';if(OPT.tsm){for(const k of['base','sprint','stam','turn'])H[k]*=rnd(.65,1.35)}return H}
+function newRacer(id,isMe,lane,jid){const H=stats(id,jid),g=makeHorse(id,false,jid);scene.add(g);return{id,H,g,isMe,s:-lane*0.6-2,x:(lane-2.5)*4.2,v:0,vy:0,y:0,stam:1,stun:0,slow:0,boost:0,hItem:null,jItem:null,slaps:0,dq:false,jid,dizzy:0,reins:0,slapHappy:0,posture:0,shield:0,lane:-1,zone:null,done:false,place:0,aiItemT:rnd(2,6),aiSprint:0,aiTarget:0,cursed:false,burstT:0,candyT:12,laserCd:0,trailT:0,hits:0}}
 function startRace(){
  while(scene.children.length)scene.remove(scene.children[0]);scene.add(amb,sun,...rave);rave.forEach(l=>l.intensity=0);world=null;titleHorse=null;
  buildTrack();fx.splice(0).forEach(f=>scene.remove(f.m));
  const others=shuffle(['unicorn','rainbow','liberty',...PLAYABLE.filter(p=>p!==chosen)]);
  racers=[];const grid=shuffle([0,1,2,3,4,5]);
- racers.push(me=newRacer(chosen,true,grid[0]));others.slice(0,5).forEach((id,i)=>racers.push(newRacer(id,false,grid[i+1])));
+ const js=shuffle(Object.keys(JOCKEYS).filter(j=>j!==chosenJ));racers.push(me=newRacer(chosen,true,grid[0],chosenJ));others.slice(0,5).forEach((id,i)=>racers.push(newRacer(id,false,grid[i+1],js[i])));winrarRolled=false;winrarUsed=false;updItem();
  placeSigns();insane=false;raceT=0;count=3.6;shake=0;lastMod=0;modT=0;lowGrav=0;finishOrder=[];peekFor=null;
  scene.background=new THREE.Color(0xc9c7b8);scene.fog=new THREE.Fog(0xc9c7b8,40,260);amb.intensity=.55;
  show('hud');$('touch').classList.toggle('on',touchMode);$('app').classList.toggle('touch',touchMode);$('tsm').textContent=OPT.tsm?'TRUE SIMULATION MODE':'';
@@ -384,13 +403,13 @@ function ord(n){return n+(n===1?'st':n===2?'nd':n===3?'rd':'th')}
 
 // ---------------- input
 const key={};let touchMode=matchMedia('(pointer:coarse)').matches;
-addEventListener('keydown',e=>{key[e.code]=true;if(state==='gate'){openGate()}if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)&&state==='race')e.preventDefault();if((e.code==='KeyE'||e.code==='KeyQ'||e.code==='Enter')&&state==='race'&&me)useItem(me)});
+addEventListener('keydown',e=>{key[e.code]=true;if(state==='gate'){openGate()}if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)&&state==='race')e.preventDefault();if(state==='race'&&me){if(e.code==='KeyE'||e.code==='Enter')useItem(me);if(e.code==='KeyQ')useJ(me);if(e.code==='KeyF'&&!e.repeat)slap(me)}});
 addEventListener('keyup',e=>key[e.code]=false);
-const tk={};for(const[id,k]of[['tL','L'],['tR','R'],['tS','S'],['tJ','J'],['tI','I']]){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();tk[k]=true;if(k==='I'&&me&&state==='race')useItem(me)});for(const ev of['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>tk[k]=false)}
+const tk={};for(const[id,k]of[['tL','L'],['tR','R'],['tS','S'],['tJ','J'],['tI','I'],['tK','K'],['tB','B']]){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();tk[k]=true;if(me&&state==='race'){if(k==='I')useItem(me);if(k==='K')useJ(me);if(k==='B')slap(me)}});for(const ev of['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>tk[k]=false)}
 addEventListener('touchstart',()=>{touchMode=true;if(state==='race'||state==='count')$('touch').classList.add('on')},{passive:true});
-let padItemWas=false;
+let padItemWas=false,padJWas=false,padSWas=false;
 function readInput(){let steer=0,jump=false,sprint=false;if(key.KeyA||key.ArrowLeft||tk.L)steer-=1;if(key.KeyD||key.ArrowRight||tk.R)steer+=1;jump=key.Space||key.KeyW||key.ArrowUp||tk.J;sprint=key.ShiftLeft||key.ShiftRight||key.KeyS||key.ArrowDown||tk.S;
- const pads=navigator.getGamepads?navigator.getGamepads():[];for(const p of pads){if(!p)continue;if(Math.abs(p.axes[0])>.2)steer=p.axes[0];if(p.buttons[14]&&p.buttons[14].pressed)steer=-1;if(p.buttons[15]&&p.buttons[15].pressed)steer=1;if(p.buttons[0]&&p.buttons[0].pressed)jump=true;if((p.buttons[7]&&p.buttons[7].value>.3)||(p.buttons[5]&&p.buttons[5].pressed)||(p.buttons[1]&&p.buttons[1].pressed))sprint=true;const it=(p.buttons[2]&&p.buttons[2].pressed)||(p.buttons[3]&&p.buttons[3].pressed);if(it&&!padItemWas&&me&&state==='race')useItem(me);padItemWas=it}
+ const pads=navigator.getGamepads?navigator.getGamepads():[];for(const p of pads){if(!p)continue;if(Math.abs(p.axes[0])>.2)steer=p.axes[0];if(p.buttons[14]&&p.buttons[14].pressed)steer=-1;if(p.buttons[15]&&p.buttons[15].pressed)steer=1;if(p.buttons[0]&&p.buttons[0].pressed)jump=true;if((p.buttons[7]&&p.buttons[7].value>.3)||(p.buttons[5]&&p.buttons[5].pressed)||(p.buttons[1]&&p.buttons[1].pressed))sprint=true;const it=!!(p.buttons[2]&&p.buttons[2].pressed),jt=!!(p.buttons[3]&&p.buttons[3].pressed),sl=!!(p.buttons[4]&&p.buttons[4].pressed);if(me&&state==='race'){if(it&&!padItemWas)useItem(me);if(jt&&!padJWas)useJ(me);if(sl&&!padSWas)slap(me)}padItemWas=it;padJWas=jt;padSWas=sl}
  return{steer:clamp(steer,-1,1),jump,sprint}}
 
 // ---------------- AI (also the test bot)
@@ -399,14 +418,48 @@ function aiInput(r){const zNext=nextSplit(r.s),inZ=splitAt(r.s);let target=r.aiT
  else if(inZ){target=laneX[laneOf(r.x)]}
  else if(R()<.01)r.aiTarget=target=rnd(-10,10);
  // dodge a bale or mud just ahead
- let jump=false;for(const h of haz){if(!h.alive)continue;const d=h.s-r.s;if(d<0||d>16)continue;if(Math.abs(h.x-r.x)<h.w+1.2){if(h.type==='bale'){if(d<5&&R()<(r.isMe?.9:.55))jump=true;else target=h.x+(r.x>h.x?3.5:-3.5)}else if(h.type==='mud')target=h.x+(r.x>h.x?4:-4)}else if(h.type==='box'&&!r.item&&d<14)target=h.x}
+ let jump=false;for(const h of haz){if(!h.alive)continue;const d=h.s-r.s;if(d<0||d>16)continue;if(Math.abs(h.x-r.x)<h.w+1.2){if(h.type==='bale'){if(d<5&&R()<(r.isMe?.9:.55))jump=true;else target=h.x+(r.x>h.x?3.5:-3.5)}else if(h.type==='mud')target=h.x+(r.x>h.x?4:-4)}else if(h.type==='box'&&!(r.hItem&&r.jItem)&&d<14)target=h.x}
  r.aiTarget=target;const steer=clamp((target-r.x)/2.5,-1,1);
  if(r.stam>.95)r.aiSprint=rnd(.8,2.2);if(r.aiSprint>0)r.aiSprint-=1/60;
  return{steer,jump,sprint:r.aiSprint>0}}
 
 // ---------------- items
 function leader(){let b=null;for(const r of racers)if(!r.done&&(!b||r.s>b.s))b=r;return b}
-function useItem(r){if(!r.item)return;const k=r.item.k;r.item=null;if(r.isMe){sfx.item();updItem()}
+let winrarRolled=false,winrarUsed=false;
+const SPECIAL={fat:'BELLY FLOP',candy:'SUGAR RUSH',pinata:'CANDY SPILL',stable:'PERFECT POSTURE',peeta:'MEAT SHIELD',unicorn:'SPARKLE STORM',rainbow:'DOUBLE RAINBOW',liberty:'FREEDOM BEAMS'};
+function horseItem(r){if(R()<.25)return{k:'special',n:SPECIAL[r.id]||'SPECIAL'};return pick(ITEMS)}
+const JITEMS=[{k:'gslap',n:'GENTLE SLAP'},{k:'reins',n:'TAKE THE REINS'},{k:'slaphappy',n:'SLAP HAPPY'},{k:'cue',n:"THAT'S MY CUE"},{k:'cross',n:'THROW A CROSS'},{k:'encourage',n:'ENCOURAGEMENT'},{k:'concuss',n:'CONCUSSION'}];
+function jockeyItem(r){if(!winrarRolled&&r.isMe){winrarRolled=true;if(R()<.1)return{k:'winrar',n:"EVERYONE'S A WINRAR!"}}return pick(JITEMS)}
+function nearest(r,range,ahead){let b=null,bd=1e9;for(const o of racers){if(o===r||o.done||o.dq)continue;const d=o.s-r.s;if(ahead&&d<0)continue;if(Math.abs(d)<range&&Math.abs(d)<bd){bd=Math.abs(d);b=o}}return b}
+function special(r){const say=t=>{if(r.isMe)shout(t,1.2)};const nm=SPECIAL[r.id];
+ if(r.id==='fat'){for(const o of racers)if(o!==r&&Math.abs(o.s-r.s)<14&&Math.abs(o.x-r.x)<8)hit(o,1.2,r);shake=r.isMe?1:shake;burst(r.g.position.clone(),20,[0x8d5b38,0xe8c351],10)}
+ else if(r.id==='candy'){r.boost=3;const p=r.g.userData.parts,left=p.pieces.filter(x=>x.visible);if(left.length>1){left[0].visible=false}}
+ else if(r.id==='pinata'){for(let i=0;i<6;i++)addHaz('mud',r.s-6-i*3,r.x+rnd(-4,4));burst(r.g.position.clone(),24,[0xff3fa4,0xffd400,0x33ddff],8)}
+ else if(r.id==='stable'){r.posture=5}
+ else if(r.id==='peeta'){r.shield=5}
+ else{r.boost=2.2}
+ say(nm+'!')}
+function slap(r){if(r.done||r.dq)return;r.slaps++;if(r.isMe){sfx.hit();updItem()}
+ if(r.slaps>6){r.dq=true;r.done=true;r.place=99;burst(r.g.position.clone().add(new THREE.Vector3(0,2,0)),50,[0xff2f1f,0xffd400,0x333333,0xffffff],14);r.g.visible=false;if(r.isMe){sfx.boom();shake=1.5;shout('DISQUALIFIED',3);finishT=3}return}
+ r.boost=Math.max(r.boost,.7);if(r.isMe)shout('BOOTY SLAP '+r.slaps+'/6',.6)}
+function useJ(r){if(!r.jItem)return;const k=r.jItem.k;r.jItem=null;if(r.isMe){sfx.item();updItem()}const say=t=>{if(r.isMe)shout(t,1.2)};
+ if(k==='gslap'){r.boost=Math.max(r.boost,1.4);say('GENTLE SLAP')}
+ else if(k==='reins'){for(const o of racers)if(o!==r)o.reins=5;say('TAKE THE REINS!');if(!r.isMe)shout(r.H.jname.toUpperCase()+': TAKE THE REINS',1.2)}
+ else if(k==='slaphappy'){r.slapHappy=5;say('SLAP HAPPY!')}
+ else if(k==='cue'){const o=nearest(r,80);if(o){const slot=o.hItem?'hItem':o.jItem?'jItem':null;if(slot){const it=o[slot];o[slot]=null;const mine=slot==='hItem'?'hItem':'jItem';r[mine]=r[mine]||it;say("THAT'S MY CUE: "+it.n);if(o.isMe){shout('ITEM STOLEN',1);updItem()}}else say('NOTHING TO STEAL')}}
+ else if(k==='cross'){const o=nearest(r,70,true);say('THROW A CROSS');crossFx(r,o)}
+ else if(k==='encourage'){special(r)}
+ else if(k==='concuss'){const o=nearest(r,40);if(o){o.dizzy=5;if(o.isMe)shout('CONCUSSED',1.2);else say('CONCUSSED '+o.H.jname.toUpperCase())}}
+ else if(k==='winrar'){winrarUsed=true;say('...')}
+}
+const crossTex=(()=>{const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.fillStyle='#ffe14d';x.fillRect(6,1,4,14);x.fillRect(2,4,12,4);x.fillStyle='#b8860b';x.fillRect(6,14,4,1);const t=new THREE.CanvasTexture(c);t.magFilter=t.minFilter=THREE.NearestFilter;return t})();
+const crosses=[];
+function crossFx(r,tgt){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:crossTex}));sp.scale.set(1.6,1.6,1);scene.add(sp);crosses.push({sp,r,tgt,s:r.s+1,x:r.x,life:2.5})}
+function crossTick(dt){for(let i=crosses.length-1;i>=0;i--){const c=crosses[i];c.life-=dt;const t=c.tgt;if(t){c.s+=(t.s-c.s)*Math.min(1,dt*4)+dt*20;c.x+=(t.x-c.x)*Math.min(1,dt*5)}else c.s+=dt*60;
+ c.sp.position.set(curve(c.s)+c.x,2.2,-c.s);c.sp.material.rotation+=dt*14;
+ if(t&&Math.abs(t.s-c.s)<2&&Math.abs(t.x-c.x)<2){hit(t,1.5,c.r);t.hItem=null;t.jItem=null;if(t.isMe){updItem();shout('CROSSED! ITEMS LOST',1.2)}c.life=0}
+ if(c.life<=0){scene.remove(c.sp);crosses.splice(i,1)}}}
+function useItem(r){if(!r.hItem)return;const k=r.hItem.k;r.hItem=null;if(r.isMe){sfx.item();updItem()}if(k==='special')return special(r);
  const say=t=>{if(r.isMe)shout(t,1.2)};
  if(k==='blast'){r.boost=2.6;say('RAINBOW BLAST!')}
  else if(k==='peek'){if(r.isMe){peekFor=nextSplit(r.s+1);say('PATH PEEK')}}
@@ -416,8 +469,8 @@ function useItem(r){if(!r.item)return;const k=r.item.k;r.item=null;if(r.isMe){sf
  else if(k==='cannon'){let tgt=null;for(const o of racers)if(o!==r&&!o.done&&o.s>r.s&&o.s-r.s<150&&(!tgt||o.s<tgt.s))tgt=o;if(!tgt)tgt=racers.filter(o=>o!==r&&!o.done).sort((a,b)=>b.s-a.s)[0];if(tgt){hit(tgt,1.3,r);burst(tgt.g.position.clone().add(new THREE.Vector3(0,3,0)),26,[0xff2f8e,0xffd400,0x27e5ff,0x7dff5a],9);if(r.isMe)say('CONFETTI!');else if(tgt.isMe)shout('CONFETTI\'D BY '+r.H.name.toUpperCase(),1.2)}}
  else if(k==='barn'){addHaz('barn',r.s-14,r.x);burst(new THREE.Vector3(curve(r.s-14)+r.x,8,-(r.s-14)),10,[0xc0262d,0xffffff],5);say('EMERGENCY BARN!')}
 }
-function updItem(){$('item').textContent=me.item?me.item.n:'NO ITEM'}
-function hit(r,dur,by){if(r.boost>0||r.stun>0)return;r.stun=dur;r.hits++;if(r.isMe){shake=1;sfx.hit()}
+function updItem(){if(!me)return;$('itemH').textContent=me.hItem?me.hItem.n:'-';$('itemJ').textContent=me.jItem?me.jItem.n:'-';$('hSlap').textContent='BOOTY SLAPS '+Math.min(me.slaps,7)+'/6 (F)'}
+function hit(r,dur,by){if(r.boost>0||r.stun>0||r.shield>0||r.dq)return;dur*=1-(r.H.wgt||0)*.1;r.stun=dur;r.hits++;if(r.isMe){shake=1;sfx.hit()}
  if(r.id==='pinata'){r.burstT=1.2;const p=r.g.userData.parts;p.trunk.visible=false;p.legs.forEach(l=>l.visible=false);burst(r.g.position.clone().add(new THREE.Vector3(0,2,0)),22,[0x33ddff,0xffd400,0xff3fa4,0x7dff5a],8);r.stun=1.2;if(r.isMe){sfx.pop();shout('PIÑATA DOWN!',1)}}}
 
 // ---------------- track mods (the track changes while you race)
@@ -429,7 +482,9 @@ function trackMod(){const kinds=['mud','ramps','bales','grav'],k=pick(kinds),s0=
 
 // ---------------- physics
 function stepRacer(r,dt,inp){
+ if(r.dq){return}
  const H=r.H;
+ if(r.dizzy>0){r.dizzy-=dt;inp={steer:-inp.steer+Math.sin(raceT*7)*.8,jump:inp.jump,sprint:inp.sprint}}
  if(r.done){r.s+=r.v*dt*.5;r.v*=.99;place(r.g,r.s,r.x,0);animHorse(r.g,raceT,true,false);return}
  if(r.burstT>0){r.burstT-=dt;if(r.burstT<=0){const p=r.g.userData.parts;p.trunk.visible=true;p.legs.forEach(l=>l.visible=true)}}
  // candy falls apart
@@ -445,11 +500,15 @@ function stepRacer(r,dt,inp){
  if(r.stun>0){r.stun-=dt;target=H.base*.25}
  if(r.slow>0){r.slow-=dt;target*=.55}
  if(r.mud)target*=.55;
- r.v+=(target-r.v)*Math.min(1,dt*(target>r.v?1.6:4));
+ if(r.reins>0){r.reins-=dt;target*=.62}
+ if(r.slapHappy>0){r.slapHappy-=dt;target=Math.max(target,H.base*H.sprint);if(((raceT*8)|0)%2&&r.isMe)sfx.jump()}
+ if(r.posture>0){r.posture-=dt;target=Math.max(target,H.base*H.sprint)}
+ if(r.shield>0)r.shield-=dt;
+ r.v+=(target-r.v)*Math.min(1,dt*(target>r.v?1.6*(H.acc||1):4));
  const gv=lowGrav>0?9:30;
  // steering
  let turn=16*H.turn*(r.y>0?.6:1);
- if(r.id==='stable'){r.g.userData.upright=r.sprinting||r.boost>0;if(r.g.userData.upright){turn*=1.9;r.zz=0}else{turn*=.5;r.zz=(r.zz||0)+rnd(-1,1)*dt*30;r.zz*=.97;r.x+=(Math.sin(raceT*2.6+r.s*.04)*7+r.zz)*dt}}
+ if(r.id==='stable'){r.g.userData.upright=r.sprinting||r.boost>0||r.posture>0||r.slapHappy>0;if(r.g.userData.upright){turn*=1.9;r.zz=0}else{turn*=.5;r.zz=(r.zz||0)+rnd(-1,1)*dt*30;r.zz*=.97;r.x+=(Math.sin(raceT*2.6+r.s*.04)*7+r.zz)*dt}}
  r.x+=inp.steer*turn*dt;
  if(zone){const c=laneX[r.lane];r.x=clamp(r.x,c-4.1,c+4.1)}else r.x=clamp(r.x,-HALF+1,HALF-1);
  // jump
@@ -464,13 +523,14 @@ function stepRacer(r,dt,inp){
   else if(h.type==='mud'){if(r.y<.3)r.mud=true}
   else if(h.type==='ramp'){if(r.y<=.2&&!(h.rise>0)){r.vy=16;r.y=.01;r.v+=6;if(r.isMe){sfx.ramp();shake=Math.max(shake,.3)}}}
   else if(h.type==='boost'){if(r.y<.5){r.boost=Math.max(r.boost,1.2);if(r.isMe&&r.boost<1.25)sfx.item()}}
-  else if(h.type==='box'){if(!r.item){r.item=pick(ITEMS);h.alive=false;world.remove(h.m);h.respawn=4;if(r.isMe){sfx.item();updItem();shout(r.item.n,.9)}if(!r.isMe||T.bot)r.aiItemT=rnd(1.5,5)}}}
+  else if(h.type==='box'){const kind=h.kind==='R'?(R()<.5?'H':'J'):h.kind;const slot=kind==='H'?'hItem':'jItem';if(!r[slot]){r[slot]=kind==='H'?horseItem(r):jockeyItem(r);h.alive=false;world.remove(h.m);h.respawn=4;if(r.isMe){sfx.item();updItem();shout(r[slot].n,.9)}if(!r.isMe||T.bot)r.aiItemT=rnd(1.5,5)}}}
  // laser tail + rainbow trail slow horses behind
  if((r.id==='liberty')||(r.id==='rainbow'&&(r.sprinting||r.boost>0))){for(const o of racers){if(o===r||o.done)continue;const d=r.s-o.s;if(d>1&&d<8&&Math.abs(o.x-r.x)<1.6&&o.slow<=0){o.slow=.6;if(o.isMe)shout(r.id==='liberty'?'LASERED':'RAINBOWED',.6)}}}
  if(r.id==='rainbow'&&(r.sprinting||r.boost>0)){r.trailT-=dt;if(r.trailT<=0){r.trailT=.05;const cs=[0xff3355,0xff9d00,0xffe600,0x38e85b,0x2aa9ff,0x8a4dff];cs.forEach((c,i)=>{const m=box(.6,.35,.6,c,.7);m.position.set(curve(r.s-1.6)+r.x,1.3+i*.3+r.y,-(r.s-1.6));scene.add(m);fx.push({m,v:new THREE.Vector3(0,0,0),life:.9,spin:0,grav:0})})}}
  if(r.boost>0&&r.id!=='rainbow'&&((raceT*20)|0)%2===0){const m=box(.5,.5,.5,pick([0xff2f8e,0xffd400,0x27e5ff]),.8);m.position.set(curve(r.s-1.5)+r.x+rnd(-.5,.5),1.2+r.y,-(r.s-1.5));scene.add(m);fx.push({m,v:new THREE.Vector3(0,2,0),life:.5,spin:4,grav:0})}
  // AI item use
- if((!r.isMe||T.bot)&&r.item){r.aiItemT-=dt;if(r.aiItemT<=0)useItem(r)}
+ if((!r.isMe||T.bot)&&(r.hItem||r.jItem)){r.aiItemT-=dt;if(r.aiItemT<=0){if(r.hItem)useItem(r);else useJ(r);r.aiItemT=rnd(1,3)}}
+ if((!r.isMe||T.bot)&&!r.done&&R()<dt*.08&&r.slaps<(R()<.03?7:5))slap(r)
  // lap / finish
  const lapNow=Math.floor(Math.max(0,r.s)/LEN),lapPrev=Math.floor(Math.max(0,prev)/LEN);
  if(r.isMe&&lapNow>lapPrev&&lapNow<LAPS){shout(lapNow===LAPS-1?'FINAL LAP':'LAP '+(lapNow+1),1.4);sfx.beep(880)}
@@ -505,7 +565,7 @@ function tickRace(dt){
    for(const h of haz){if(h.drop>0){h.drop-=dt*30;h.m.position.y=Math.max(0,h.drop);if(h.drop<=0){if(me&&Math.abs(h.s-me.s)<60)shake=Math.max(shake,.4);burst(h.m.position.clone(),4,[0xe8c351],4)}}if(h.rise>0){h.rise-=dt*1.5;h.m.scale.y=1-Math.max(0,h.rise)}if(h.type==='box')h.m.rotation.y+=dt*2;if(h.respawn>0){h.respawn-=dt;if(h.respawn<=0){h.alive=true;world.add(h.m)}}}
    if(me.done){finishT-=dt;if(finishT<=0)endRace()}
    if(raceT>400)endRace()}
- fxTick(dt);trackTick(me.s);
+ fxTick(dt);crossTick(dt);trackTick(me.s);
  // camera
  const por=innerHeight>innerWidth,cs=me.s-(por?13:11);let sx=0,sy=0;const sk=shake*(OPT.shake)*(OPT.tsm?3:1);if(sk>0){sx=rnd(-1,1)*sk;sy=rnd(-1,1)*sk}shake=Math.max(0,shake-dt*2.5);
  if(OPT.tsm&&state==='race')shake=Math.max(shake,.08);
@@ -524,11 +584,16 @@ function tickRace(dt){
 }
 function goInsane(){insane=true;shout('GO!!!',1.2);sfx.boom();setMusic('race');amb.intensity=.95;scene.fog=new THREE.Fog(0xff5cc8,60,300);
  world.userData.ground.material.color.setHex(0x9dffc8);burst(new THREE.Vector3(curve(me.s+10),6,-(me.s+10)),60,[0xff2f8e,0xffd400,0x27e5ff,0x7dff5a,0xffffff],14);shake=.6}
-function endRace(){if(state!=='race')return;state='result';setMusic('calm');
- const sorted=racers.slice().sort((a,b)=>a.done&&b.done?a.place-b.place:a.done?-1:b.done?1:b.s-a.s);sorted.forEach((r,i)=>{if(!r.done)r.place=i+1});
- const purse=[1000,500,250,100,50,25],earn=Math.round(purse[me.place-1]*(me.place===1?me.H.pay:1));money+=earn;store.set('money',money);
- $('resT').textContent='Race Complete';$('resLine').textContent='You placed '+ord(me.place)+'. Earnings: $'+earn.toLocaleString()+(me.place===1&&me.H.pay>1?' (payout bonus)':'')+'.';
- $('resTable').innerHTML='<tr><th>Place</th><th>Horse</th><th>Type</th></tr>'+sorted.map(r=>'<tr class="'+(r.isMe?'me':'')+'"><td>'+ord(r.place)+'</td><td>'+r.H.name+(r.isMe?' (you)':'')+'</td><td>'+r.H.kind+'</td></tr>').join('');
+let cup=null;
+function endRace(){if(state!=='race')return;state='result';setMusic('calm');crosses.splice(0).forEach(c=>scene.remove(c.sp));
+ const sorted=racers.slice().sort((a,b)=>a.dq!==b.dq?(a.dq?1:-1):a.done&&b.done?a.place-b.place:a.done?-1:b.done?1:b.s-a.s);sorted.forEach((r,i)=>{r.place=r.dq?0:i+1});
+ if(winrarUsed)sorted.forEach(r=>{if(!r.dq)r.place=1});
+ const purse=[1000,500,250,100,50,25],earn=me.dq?0:Math.round(purse[me.place-1]*(me.place===1?me.H.pay:1));money+=earn;store.set('money',money);
+ $('resT').textContent='Race Complete';$('resLine').textContent=(me.dq?'Your horse exploded. You have been disqualified under Horseracing Society rules.':'You placed '+ord(me.place)+'. Earnings: $'+earn.toLocaleString()+(me.place===1&&me.H.pay>1?' (payout bonus)':'')+'.')+(winrarUsed?" Everyone's a winrar!":'');
+ const pts=[10,8,6,4,2,1];if(cup){sorted.forEach(r=>{const key=r.id+'|'+r.jid;cup.pts[key]=(cup.pts[key]||0)+(r.dq?0:pts[r.place-1]||0);cup.names[key]=r.H.name+' / '+r.H.jname});cup.race++}
+ $('resTable').innerHTML='<tr><th>Place</th><th>Horse / Jockey</th><th>Type</th>'+(cup?'<th>Cup points</th>':'')+'</tr>'+sorted.map(r=>'<tr class="'+(r.isMe?'me':'')+'"><td>'+(r.dq?'DQ':ord(r.place))+'</td><td>'+r.H.name+' / '+r.H.jname+(r.isMe?' (you)':'')+'</td><td>'+r.H.kind+'</td>'+(cup?'<td>'+(cup.pts[r.id+'|'+r.jid]||0)+'</td>':'')+'</tr>').join('');
+ $('cupRow').style.display='none';
+ if(cup){if(cup.race<3){$('resT').textContent='Circuit Cup: race '+cup.race+' of 3';$('cupRow').style.display=''}else{const st=Object.entries(cup.pts).sort((a,b)=>b[1]-a[1]);const mk=me.id+'|'+me.jid,mine=st.findIndex(e=>e[0]===mk)+1;$('resT').textContent='Circuit Cup complete';$('resLine').textContent+=' Cup winner: '+cup.names[st[0][0]]+'. You finished '+ord(mine)+' overall. True Simulation Mode is now unlocked.';store.set('circuitDone',true);cup=null}}
  T.log.push({place:me.place,time:+raceT.toFixed(1),hits:me.hits,order:sorted.map(r=>r.id)});
  $('touch').classList.remove('on');show('result');$('hud').classList.remove('on');setupTitleScene()}
 
@@ -538,10 +603,10 @@ function openGate(){if(state!=='gate')return;audioInit();$('gate').remove();stat
 for(const ev of['pointerdown','click','touchend'])$('gate').addEventListener(ev,openGate);
 const calmLines=['All registered horses are currently accounted for.','Please remain calm during the simulation.','The stable is stable.','Your horse has been notified.','There is nothing unusual about this horse.'];
 let calmI=0;setInterval(()=>{if(state==='title'){calmI=(calmI+1)%calmLines.length;$('calm').textContent=calmLines[calmI]}},6000);
-$('bStart').onclick=()=>{show(store.get('setupDone',false)?'pick':'setup');renderCards()};
+$('bStart').onclick=()=>{cup=null;show(store.get('setupDone',false)?'pick':'setup');renderCards()};
 $('bTut').onclick=()=>{$('calm').textContent='The tutorial is currently being supervised. Please check back later.'};
 $('bQuit').onclick=()=>{$('calm').textContent='Are you certain you wish to leave the horses unattended?'};
-$('bOpt').onclick=()=>{$('oTsm').value=String(OPT.tsm);$('oFlash').value=String(OPT.flash);$('oShake').value=String(OPT.shake);$('oSound').value=String(OPT.sound);$('oWarn').value=String(OPT.warn);show('opts')};
+$('bOpt').onclick=()=>{const lk=!store.get('circuitDone',false);$('oTsm').disabled=lk;$('tsmLock').textContent=lk?'(finish a Circuit Cup to unlock)':'';if(lk)OPT.tsm=0;$('oTsm').value=String(OPT.tsm);$('oFlash').value=String(OPT.flash);$('oShake').value=String(OPT.shake);$('oSound').value=String(OPT.sound);$('oWarn').value=String(OPT.warn);show('opts')};
 $('bOptBack').onclick=()=>{OPT.tsm=+$('oTsm').value;OPT.flash=+$('oFlash').value;OPT.shake=+$('oShake').value;OPT.sound=+$('oSound').value;OPT.warn=+$('oWarn').value;store.set('opt',OPT);if(master)master.gain.value=OPT.sound?.5:0;show('title')};
 function vol(){const w=+$('fW').value||0,d=+$('fD').value||0,h=+$('fH').value||0;$('vol').textContent='Calculated stall volume: '+(w*d*h).toLocaleString()+' cubic hands. Thank you.';$('lenOut').textContent=(+$('fLen').value).toFixed(1)}
 $('setupForm').addEventListener('input',vol);vol();
@@ -550,15 +615,20 @@ $('bSetupOk').onclick=()=>{if(!$('setupForm').reportValidity())return;store.set(
 $('bSetupBack').onclick=()=>show('title');
 function renderCards(){$('cards').innerHTML=PLAYABLE.map(id=>{const H=HORSES[id],bar=(l,v)=>'<div class="stat"><span>'+l+'</span><div class="bar"><span style="width:'+Math.round(clamp(v,0,1)*100)+'%"></span></div></div>';
   return '<button class="card" data-id="'+id+'" aria-pressed="'+(id===chosen)+'"><b>'+H.name+'</b><i>'+H.kind+'</i><span style="font-size:13px">'+H.desc+'</span>'+bar('Speed',(H.base-30)/14)+bar('Sprint',(H.sprint-1.2)/.9)+bar('Handling',H.turn/1.8)+bar('Payout',H.pay/3)+'<div class="stat"><span>Stability</span><span>not measured</span></div></button>'}).join('');
- for(const b of document.querySelectorAll('.card'))b.onclick=()=>{chosen=b.dataset.id;store.set('horse',chosen);renderCards()}}
+ for(const b of document.querySelectorAll('#cards .card'))b.onclick=()=>{chosen=b.dataset.id;store.set('horse',chosen);renderCards()};
+ const jb=(l,v)=>'<div class="stat"><span>'+l+'</span><div class="bar"><span style="width:'+Math.round((v+2)/4*100)+'%"></span></div></div>';
+ $('jcards').innerHTML=Object.entries(JOCKEYS).map(([id,J])=>'<button class="card" data-j="'+id+'" aria-pressed="'+(id===chosenJ)+'"><b>'+J.name+'</b><i>'+J.note+'</i>'+jb('Speed',J.spd)+jb('Accel',J.acc)+jb('Handling',J.hnd)+jb('Weight',J.wgt)+'</button>').join('');
+ for(const b of document.querySelectorAll('#jcards .card'))b.onclick=()=>{chosenJ=b.dataset.j;store.set('jockey',chosenJ);renderCards()}}
 $('bPickBack').onclick=()=>show('title');
 $('bRace').onclick=()=>{show(null);startRace()};
-$('bAgain').onclick=()=>{show(null);startRace()};
+$('bAgain').onclick=()=>{cup=null;show(null);startRace()};
+$('bNext').onclick=()=>{show(null);startRace()};
+$('bCup').onclick=()=>{cup={race:0,pts:{},names:{}};show(store.get('setupDone',false)?'pick':'setup');renderCards()};
 $('bChange').onclick=()=>{show('pick');renderCards()};
 $('bMenu').onclick=()=>{state='title';show('title')};
 setupTitleScene();requestAnimationFrame(frame);
 // test hooks
-T.start=()=>{audioInit();if($('gate'))$('gate').remove();show(null);startRace()};T.state=()=>({state,s:me&&me.s,place:me&&me.place,t:raceT});T.opt=OPT;T.pickHorse=id=>{chosen=id};T.me=()=>me;T.hideG=()=>{world.userData.ground.visible=false};T.dbg=()=>({cam:cam.position.toArray(),c:chunks.slice(4,9).map(c=>c.position.toArray().map(v=>+v.toFixed(1))),rot:chunks[6].rotation.toArray(),inW:chunks[6].parent===world,world:!!world.parent,g:world.userData.ground.position.toArray()});T.racers=()=>racers;
+T.start=()=>{audioInit();if($('gate'))$('gate').remove();show(null);startRace()};T.state=()=>({state,s:me&&me.s,place:me&&me.place,t:raceT});T.opt=OPT;T.pickHorse=id=>{chosen=id};T.pickJ=j=>{chosenJ=j};T.cup=()=>{cup={race:0,pts:{},names:{}}};T.me=()=>me;T.hideG=()=>{world.userData.ground.visible=false};T.dbg=()=>({cam:cam.position.toArray(),c:chunks.slice(4,9).map(c=>c.position.toArray().map(v=>+v.toFixed(1))),rot:chunks[6].rotation.toArray(),inW:chunks[6].parent===world,world:!!world.parent,g:world.userData.ground.position.toArray()});T.racers=()=>racers;
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
