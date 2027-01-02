@@ -326,14 +326,14 @@ function burst(pos,n,cols,spd){for(let i=0;i<n;i++){const m=box(.35,.35,.35,pick
 function fxTick(dt){for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.life-=dt;f.v.y-=25*dt*(f.grav??1);f.m.position.addScaledVector(f.v,dt);f.m.rotation.x+=f.spin*dt;f.m.rotation.z+=f.spin*dt;if(f.m.position.y<0){f.m.position.y=0;f.v.multiplyScalar(.5);f.v.y=Math.abs(f.v.y)}if(f.life<=0){scene.remove(f.m);fx.splice(i,1)}}}
 
 // ---------------- track
-const LEN=1500,LAPS=3,TOTAL=LEN*LAPS,ZONE=200,SPL=[320,760,1200],HALF=15;
+const LEN=1500,LAPS=3,TOTAL=LEN*LAPS,ZONE=200,SPL=[320,760,1200],HALF=34;
 const PT=[{k:'short',label:'RAMPS',c:0xff2f3f,credit:1.34,n:15},{k:'mid',label:'50/50',c:0xffd400,credit:1.08,n:7},{k:'long',label:'FLAT',c:0x2fe36a,credit:.86,n:2}];
 const curve=s=>14*Math.sin(s/190)+7*Math.sin(s/83);
 const dcurve=s=>14/190*Math.cos(s/190)+7/83*Math.cos(s/83);
 function place(o,s,x,y){o.position.set(curve(s)+x,y||0,-s);o.rotation.y=-Math.atan(dcurve(s))}
 let splits=[],haz=[],world=null,chunks=[],scen=[];
-function laneOf(x){return x<-5?0:x>5?2:1}
-const laneX=[-10,0,10];
+function laneOf(x){return x<-11?0:x>11?2:1}
+const laneX=[-22,0,22];
 function splitAt(s){for(const z of splits)if(s>=z.start&&s<z.end)return z;return null}
 function nextSplit(s){for(const z of splits)if(z.start>s)return z;return null}
 function signTex(types,big){const c=document.createElement('canvas');c.width=96;c.height=32;const x=c.getContext('2d');types.forEach((ti,i)=>{const p=PT[ti];x.fillStyle='#'+p.c.toString(16).padStart(6,'0');x.fillRect(i*32+1,1,30,30);x.fillStyle='#000';x.strokeStyle='#000';x.lineWidth=3;x.beginPath();if(p.k==='short'){x.moveTo(i*32+4,24);x.lineTo(i*32+10,10);x.lineTo(i*32+16,24);x.lineTo(i*32+22,10);x.lineTo(i*32+28,24)}else if(p.k==='long'){x.moveTo(i*32+4,17);x.lineTo(i*32+28,17)}else{x.moveTo(i*32+4,24);x.lineTo(i*32+12,24);x.lineTo(i*32+18,10);x.lineTo(i*32+28,10)}x.stroke()});const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestFilter;return t}
@@ -350,21 +350,21 @@ function buildTrack(){
  const gg=new THREE.PlaneBufferGeometry(600,600,40,40);{const uv=gg.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*75,uv.getY(i)*75)}const gm=psx(new THREE.MeshLambertMaterial({map:TX.grass,color:0xffffff,depthWrite:false}));const ground=new THREE.Mesh(gg,gm);ground.renderOrder=-1;ground.rotation.x=-Math.PI/2;ground.position.y=-.05;world.add(ground);world.userData.ground=ground;
  for(let l=0;l<LAPS;l++)for(const a of SPL){const start=l*LEN+a,types=shuffle([0,1,2]);const z={start,end:start+ZONE,types,lap:l,boost:1};splits.push(z);
    // sign gantry 2 s ahead at base speed is placed per-race in placeSigns
-   for(let s=start;s<start+ZONE;s+=10){for(const dx of[-5,5]){const d=tmesh(geo('rail',()=>new THREE.BoxBufferGeometry(.35,.9,10.2)),'wood');place(d,s+5,dx,.45);world.add(d)}}
+   for(let s=start;s<start+ZONE;s+=10){for(const dx of[-11,11]){const d=tmesh(geo('rail',()=>new THREE.BoxBufferGeometry(.35,.9,10.2)),'wood');place(d,s+5,dx,.45);world.add(d)}}
    types.forEach((ti,li)=>{const p=PT[ti];// handcrafted section: fixed slots, random fill
-     const flag=box(.3,3,.3,p.c,.6);place(flag,start+2,laneX[li]-4,1.5);world.add(flag);
-     for(let k=0;k<p.n;k++){const s=start+18+k*(ZONE-30)/p.n+rnd(-3,3),x=laneX[li]+rnd(-3,3);addHaz(p.k==='short'&&k%4===1?'ramp':p.k==='short'&&k%5===3?'mud':R()<.75?'bale':'mud',s,x,{lane:li,z})}
+     const flag=box(.3,3,.3,p.c,.6);place(flag,start+2,laneX[li]-9,1.5);world.add(flag);
+     for(let k=0;k<Math.round(p.n*1.6);k++){const s=start+18+k*(ZONE-30)/Math.round(p.n*1.6)+rnd(-3,3),x=laneX[li]+rnd(-7,7);addHaz(p.k==='short'&&k%4===1?'ramp':p.k==='short'&&k%5===3?'mud':R()<.75?'bale':'mud',s,x,{lane:li,z})}
      if(p.k!=='short')addHaz('boost',start+ZONE*.5,laneX[li],{lane:li,z});
    })}
  // open road: light hazards and item rows
  for(let s=60;s<TOTAL-40;s+=9){if(splitAt(s)||splitAt(s+20)||splitAt(s-10))continue;
-   if(s%180<9){[-9,-3,3,9].forEach((x,i)=>addHaz('box',s,x,{kind:['H','J','R','H','J'][(i+Math.floor(s/180))%5]}))}
-   else if(R()<.33)addHaz(R()<.7?'bale':R()<.5?'mud':'ramp',s,rnd(-12,12))}
+   if(s%180<9){[-24,-12,0,12,24].forEach((x,i)=>addHaz('box',s,x,{kind:['H','J','R','H','J'][(i+Math.floor(s/180))%5]}))}
+   else{if(R()<.33)addHaz(R()<.7?'bale':R()<.5?'mud':'ramp',s,rnd(-30,30));if(R()<.33)addHaz(R()<.7?'bale':R()<.5?'mud':'ramp',s+4,rnd(-30,30))}}
  // finish arch
- const arch=new THREE.Group();const p1=box(1,10,1,0xffffff),p2=p1.clone(),top=box(32,2,1,0xff2f8e,.6);p1.position.set(-16,5,0);p2.position.set(16,5,0);top.position.y=10;arch.add(p1,p2,top);
+ const arch=new THREE.Group();const p1=box(1,10,1,0xffffff),p2=p1.clone(),top=box(71,2,1,0xff2f8e,.6);p1.position.set(-35,5,0);p2.position.set(35,5,0);top.position.y=10;arch.add(p1,p2,top);
  for(let l=1;l<=LAPS;l++){const a=arch.clone();place(a,l*LEN,0);world.add(a)}
  // road chunks (pooled)
- chunks=[];for(let i=0;i<45;i++){const m=new THREE.Mesh(geo('road',()=>{const q=new THREE.PlaneBufferGeometry(31,10.6,4,2);const uv=q.attributes.uv;for(let j=0;j<uv.count;j++)uv.setXY(j,uv.getX(j)*8,uv.getY(j)*2.8);return q}),tmat('dirt'));m.rotation.order='YXZ';m.rotation.x=-Math.PI/2;world.add(m);chunks.push(m)}
+ chunks=[];for(let i=0;i<45;i++){const m=new THREE.Mesh(geo('road',()=>{const q=new THREE.PlaneBufferGeometry(70,10.6,8,2);const uv=q.attributes.uv;for(let j=0;j<uv.count;j++)uv.setXY(j,uv.getX(j)*18,uv.getY(j)*2.8);return q}),tmat('dirt'));m.rotation.order='YXZ';m.rotation.x=-Math.PI/2;world.add(m);chunks.push(m)}
  scen=[];for(let i=0;i<40;i++){const side=i%2?1:-1,g=new THREE.Group();g.userData.side=side;world.add(g);scen.push(g);dressScen(g,i)}
 }
 function dressScen(g,i){while(g.children.length)g.remove(g.children[0]);const k=i%5;
@@ -382,7 +382,7 @@ let racers=[],me=null,state='gate',insane=false,raceT=0,count=0,shake=0,lastMod=
 const ITEMS=[{k:'blast',n:'RAINBOW BLAST'},{k:'peek',n:'PATH PEEK'},{k:'curse',n:'CURSE THE LEADER'},{k:'tele',n:'TELEPORT'},{k:'reroll',n:'HAZARD REROLL'},{k:'cannon',n:'CONFETTI CANNON'},{k:'barn',n:'EMERGENCY BARN'}];
 if(!store.get('circuitDone',false))OPT.tsm=0;
 function stats(id,jid){const H=Object.assign({},HORSES[id]),J=JOCKEYS[jid]||{};H.base+=(J.spd||0)*.8;H.turn*=1+(J.hnd||0)*.08;H.acc=1+(J.acc||0)*.15;H.wgt=J.wgt||0;H.jname=J.name||'';if(OPT.tsm){for(const k of['base','sprint','stam','turn'])H[k]*=rnd(.65,1.35)}return H}
-function newRacer(id,isMe,lane,jid){const H=stats(id,jid),g=makeHorse(id,false,jid);scene.add(g);return{id,H,g,isMe,s:-lane*0.6-2,x:(lane-2.5)*4.2,v:0,vy:0,y:0,stam:1,stun:0,slow:0,boost:0,hItem:null,jItem:null,slaps:0,dq:false,jid,dizzy:0,reins:0,slapHappy:0,posture:0,shield:0,lane:-1,zone:null,done:false,place:0,aiItemT:rnd(2,6),aiSprint:0,aiTarget:0,cursed:false,burstT:0,candyT:12,laserCd:0,trailT:0,hits:0}}
+function newRacer(id,isMe,lane,jid){const H=stats(id,jid),g=makeHorse(id,false,jid);scene.add(g);return{id,H,g,isMe,s:-lane*0.6-2,x:(lane-2.5)*9,v:0,vy:0,y:0,stam:1,stun:0,slow:0,boost:0,hItem:null,jItem:null,slaps:0,dq:false,jid,dizzy:0,reins:0,slapHappy:0,posture:0,shield:0,lane:-1,zone:null,done:false,place:0,aiItemT:rnd(2,6),aiSprint:0,aiTarget:0,cursed:false,burstT:0,candyT:12,laserCd:0,trailT:0,hits:0}}
 function startRace(){
  while(scene.children.length)scene.remove(scene.children[0]);scene.add(amb,sun,...rave);rave.forEach(l=>l.intensity=0);world=null;titleHorse=null;
  buildTrack();fx.splice(0).forEach(f=>scene.remove(f.m));
@@ -416,10 +416,10 @@ function readInput(){let steer=0,jump=false,sprint=false;if(key.KeyA||key.ArrowL
 function aiInput(r){const zNext=nextSplit(r.s),inZ=splitAt(r.s);let target=r.aiTarget;
  if(!inZ&&zNext&&zNext.start-r.s<90){if(r.planZ!==zNext){r.planZ=zNext;const w=[.4,.35,.25];let roll=R(),t=0;for(let i=0;i<3;i++){t+=w[i];if(roll<t){r.planLane=zNext.types.indexOf(i);break}}if(r.planLane==null||r.planLane<0)r.planLane=1}target=laneX[r.planLane]}
  else if(inZ){target=laneX[laneOf(r.x)]}
- else if(R()<.01)r.aiTarget=target=rnd(-10,10);
+ else if(R()<.01)r.aiTarget=target=rnd(-28,28);
  // dodge a bale or mud just ahead
  let jump=false;for(const h of haz){if(!h.alive)continue;const d=h.s-r.s;if(d<0||d>16)continue;if(Math.abs(h.x-r.x)<h.w+1.2){if(h.type==='bale'){if(d<5&&R()<(r.isMe?.9:.55))jump=true;else target=h.x+(r.x>h.x?3.5:-3.5)}else if(h.type==='mud')target=h.x+(r.x>h.x?4:-4)}else if(h.type==='box'&&!(r.hItem&&r.jItem)&&d<14)target=h.x}
- r.aiTarget=target;const steer=clamp((target-r.x)/2.5,-1,1);
+ r.aiTarget=target;const steer=clamp((target-r.x)/3.5,-1,1);
  if(r.stam>.95)r.aiSprint=rnd(.8,2.2);if(r.aiSprint>0)r.aiSprint-=1/60;
  return{steer,jump,sprint:r.aiSprint>0}}
 
@@ -464,7 +464,7 @@ function useItem(r){if(!r.hItem)return;const k=r.hItem.k;r.hItem=null;if(r.isMe)
  if(k==='blast'){r.boost=2.6;say('RAINBOW BLAST!')}
  else if(k==='peek'){if(r.isMe){peekFor=nextSplit(r.s+1);say('PATH PEEK')}}
  else if(k==='curse'){let L=leader();if(L===r){L=racers.filter(o=>o!==r&&!o.done).sort((a,b)=>b.s-a.s)[0]}if(L){L.cursed=true;if(r.isMe)say('CURSED '+L.H.name.toUpperCase()+'!');else if(L.isMe)shout('YOU ARE CURSED!',1.4)}}
- else if(k==='tele'){const z=splitAt(r.s);if(z){const cur=laneOf(r.x),nl=pick([0,1,2].filter(i=>i!==cur));r.x=laneX[nl];r.lane=nl}else r.x=rnd(-11,11);r.s+=8;burst(r.g.position.clone().add(new THREE.Vector3(0,2,0)),12,[0xffffff,0x27e5ff,0xff2fd0],6);say('TELEPORT!')}
+ else if(k==='tele'){const z=splitAt(r.s);if(z){const cur=laneOf(r.x),nl=pick([0,1,2].filter(i=>i!==cur));r.x=laneX[nl];r.lane=nl}else r.x=rnd(-28,28);r.s+=8;burst(r.g.position.clone().add(new THREE.Vector3(0,2,0)),12,[0xffffff,0x27e5ff,0xff2fd0],6);say('TELEPORT!')}
  else if(k==='reroll'){const z=splitAt(r.s)||nextSplit(r.s);if(!z){say('NOTHING TO REROLL');return}const lane=splitAt(r.s)?laneOf(r.x):null;const clear=R()<.5;let n=0;for(const h of haz){if(!h.alive||h.z!==z||h.s<r.s)continue;if(lane!=null&&h.lane!==lane)continue;if(clear&&h.type!=='boost'){h.alive=false;world.remove(h.m);n++}}if(!clear){const lanes=lane!=null?[lane]:[0,1,2];for(const li of lanes)for(let i=0;i<5;i++)addHaz('bale',rnd(Math.max(z.start+10,r.s+25),z.end-5),laneX[li]+rnd(-3,3),{lane:li,z})}say(clear?'HAZARDS CLEARED!':'HAZARDS DOUBLED!!')}
  else if(k==='cannon'){let tgt=null;for(const o of racers)if(o!==r&&!o.done&&o.s>r.s&&o.s-r.s<150&&(!tgt||o.s<tgt.s))tgt=o;if(!tgt)tgt=racers.filter(o=>o!==r&&!o.done).sort((a,b)=>b.s-a.s)[0];if(tgt){hit(tgt,1.3,r);burst(tgt.g.position.clone().add(new THREE.Vector3(0,3,0)),26,[0xff2f8e,0xffd400,0x27e5ff,0x7dff5a],9);if(r.isMe)say('CONFETTI!');else if(tgt.isMe)shout('CONFETTI\'D BY '+r.H.name.toUpperCase(),1.2)}}
  else if(k==='barn'){addHaz('barn',r.s-14,r.x);burst(new THREE.Vector3(curve(r.s-14)+r.x,8,-(r.s-14)),10,[0xc0262d,0xffffff],5);say('EMERGENCY BARN!')}
@@ -475,9 +475,9 @@ function hit(r,dur,by){if(r.boost>0||r.stun>0||r.shield>0||r.dq)return;dur*=1-(r
 
 // ---------------- track mods (the track changes while you race)
 function trackMod(){const kinds=['mud','ramps','bales','grav'],k=pick(kinds),s0=me.s+60;
- if(k==='mud'){for(let i=0;i<10;i++){const s=s0+rnd(0,140);if(!splitAt(s))addHaz('mud',s,rnd(-12,12))}shout('TRACK MOD: MUD STORM',1.6)}
- else if(k==='ramps'){for(let i=0;i<7;i++){const s=s0+rnd(0,140);if(!splitAt(s)){const h=addHaz('ramp',s,rnd(-11,11));h.m.scale.y=.01;h.rise=1}}shout('TRACK MOD: RAMPS RISING',1.6)}
- else if(k==='bales'){for(let i=0;i<9;i++){const s=s0+rnd(0,140);if(!splitAt(s)){const h=addHaz('bale',s,rnd(-12,12));h.drop=18;h.m.position.y=18}}shout('TRACK MOD: HAY FROM ABOVE',1.6)}
+ if(k==='mud'){for(let i=0;i<20;i++){const s=s0+rnd(0,140);if(!splitAt(s))addHaz('mud',s,rnd(-30,30))}shout('TRACK MOD: MUD STORM',1.6)}
+ else if(k==='ramps'){for(let i=0;i<14;i++){const s=s0+rnd(0,140);if(!splitAt(s)){const h=addHaz('ramp',s,rnd(-30,30));h.m.scale.y=.01;h.rise=1}}shout('TRACK MOD: RAMPS RISING',1.6)}
+ else if(k==='bales'){for(let i=0;i<18;i++){const s=s0+rnd(0,140);if(!splitAt(s)){const h=addHaz('bale',s,rnd(-30,30));h.drop=18;h.m.position.y=18}}shout('TRACK MOD: HAY FROM ABOVE',1.6)}
  else{lowGrav=8;shout('TRACK MOD: LOW GRAVITY',1.6)}}
 
 // ---------------- physics
@@ -507,10 +507,10 @@ function stepRacer(r,dt,inp){
  r.v+=(target-r.v)*Math.min(1,dt*(target>r.v?1.6*(H.acc||1):4));
  const gv=lowGrav>0?9:30;
  // steering
- let turn=16*H.turn*(r.y>0?.6:1);
+ let turn=24*H.turn*(r.y>0?.6:1);
  if(r.id==='stable'){r.g.userData.upright=r.sprinting||r.boost>0||r.posture>0||r.slapHappy>0;if(r.g.userData.upright){turn*=1.9;r.zz=0}else{turn*=.5;r.zz=(r.zz||0)+rnd(-1,1)*dt*30;r.zz*=.97;r.x+=(Math.sin(raceT*2.6+r.s*.04)*7+r.zz)*dt}}
  r.x+=inp.steer*turn*dt;
- if(zone){const c=laneX[r.lane];r.x=clamp(r.x,c-4.1,c+4.1)}else r.x=clamp(r.x,-HALF+1,HALF-1);
+ if(zone){const c=laneX[r.lane];r.x=clamp(r.x,c-10,c+10)}else r.x=clamp(r.x,-HALF+1,HALF-1);
  // jump
  if(inp.jump&&r.y<=0&&r.stun<=0){r.vy=(r.id==='candy'?13+ (5-r.g.userData.parts.pieces.filter(x=>x.visible).length)*1.2:12);r.y=.01;if(r.isMe)sfx.jump()}
  if(r.y>0||r.vy>0){r.vy-=gv*dt;r.y+=r.vy*dt;if(r.y<=0){r.y=0;r.vy=0}}
@@ -569,7 +569,7 @@ function tickRace(dt){
  // camera
  const por=innerHeight>innerWidth,cs=me.s-(por?13:11);let sx=0,sy=0;const sk=shake*(OPT.shake)*(OPT.tsm?3:1);if(sk>0){sx=rnd(-1,1)*sk;sy=rnd(-1,1)*sk}shake=Math.max(0,shake-dt*2.5);
  if(OPT.tsm&&state==='race')shake=Math.max(shake,.08);
- cam.position.set(curve(cs)+me.x*.65+sx,(por?7.2:5.4)+me.y*.35+sy,-cs);cam.lookAt(curve(me.s+16)+me.x*.8,(por?-.6:1.8)+me.y*.3,-(me.s+16));
+ cam.position.set(curve(cs)+me.x*.9+sx,(por?7.2:5.4)+me.y*.35+sy,-cs);cam.lookAt(curve(me.s+16)+me.x*.95,(por?-.6:1.8)+me.y*.3,-(me.s+16));
  // chaos colors
  if(insane){const hue=(raceT*.05)%1;scene.background.setHSL(hue,.8,.62);scene.fog.color.copy(scene.background);
    if(OPT.tsm){rave.forEach((l,i)=>{l.intensity=OPT.flash?2.2:1;l.color.setHSL((raceT*.7+i/3)%1,1,.5);l.position.set(curve(me.s+10+i*8)+Math.sin(raceT*3+i)*10,6,-(me.s+10+i*8))})}}
