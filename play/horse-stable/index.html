@@ -65,7 +65,10 @@ input[type=range]{padding:0}
 #touch.on{display:block}
 #touch button{pointer-events:auto;position:absolute;bottom:18px;width:76px;height:76px;border-radius:50%;border:3px solid #fff;background:rgba(0,0,0,.35);color:#fff;font:700 13px Silkscreen,monospace;touch-action:none}
 .touch .bl{left:12px;transform:none;top:74px;bottom:auto;width:min(36vw,260px)}.touch .item{width:56px;height:56px;font-size:9px}.touch #prog{top:10px}
-#tL{left:14px}#tR{left:100px}#tJ{right:14px;bottom:100px!important}#tS{right:100px}#tI{right:14px;font-size:10px!important}#tK{right:100px;bottom:100px!important;font-size:10px!important}#tB{left:57px;bottom:100px!important}
+#tJ{right:14px}#tB{right:100px;width:64px!important;height:64px!important;font-size:11px!important}#tK{right:14px;bottom:206px!important}#tI{right:14px;bottom:112px!important}
+#tK,#tI{border-radius:18px!important;font-size:34px!important;line-height:1;padding:0}#tK.empty,#tI.empty{opacity:.35;filter:grayscale(1)}#tK small,#tI small{display:block;font-size:8px;margin-top:2px}
+.touch .slots{display:none}.item .ic{font-size:30px;display:block}.item.empty .ic{opacity:.3;filter:grayscale(1)}
+#dragHint{position:absolute;left:0;right:0;bottom:46%;text-align:center;font:700 13px Silkscreen,monospace;color:#fff;text-shadow:0 2px 0 #000;pointer-events:none;opacity:0;transition:opacity .5s}#dragHint.on{opacity:1}
 #result .big{font-size:20px;margin:10px 0}
 table{border-collapse:collapse;width:100%;margin-top:12px;font-size:14px}
 td,th{border-bottom:1px solid #b5b093;padding:6px;text-align:left}
@@ -163,7 +166,7 @@ tr.me td{font-weight:700;background:#f6f1d8}
   <div class="bl"><div style="font-size:12px">STAMINA</div><div class="stam"><span id="hStam"></span></div></div>
   <div id="tsm"></div>
 </div>
-<div id="touch"><button id="tL">◀</button><button id="tR">▶</button><button id="tS">RUN</button><button id="tJ">JUMP</button><button id="tI">HORSE ITEM</button><button id="tK">JOCKEY ITEM</button><button id="tB">SLAP</button></div>
+<div id="touch"><div id="dragHint">HOLD TO RUN · SLIDE TO STEER</div><button id="tK" class="empty"></button><button id="tI" class="empty"></button><button id="tJ">JUMP</button><button id="tB">SLAP</button></div>
 </div>
 
 <script src="lib/three.min.js"></script>
@@ -391,7 +394,7 @@ function startRace(){
  const js=shuffle(Object.keys(JOCKEYS).filter(j=>j!==chosenJ));racers.push(me=newRacer(chosen,true,grid[0],chosenJ));others.slice(0,5).forEach((id,i)=>racers.push(newRacer(id,false,grid[i+1],js[i])));winrarRolled=false;winrarUsed=false;updItem();
  placeSigns();insane=false;raceT=0;count=3.6;shake=0;lastMod=0;modT=0;lowGrav=0;finishOrder=[];peekFor=null;
  scene.background=new THREE.Color(0xc9c7b8);scene.fog=new THREE.Fog(0xc9c7b8,40,260);amb.intensity=.55;
- show('hud');$('touch').classList.toggle('on',touchMode);$('app').classList.toggle('touch',touchMode);$('tsm').textContent=OPT.tsm?'TRUE SIMULATION MODE':'';
+ show('hud');$('touch').classList.toggle('on',touchMode);if(touchMode)$('dragHint').classList.add('on');$('app').classList.toggle('touch',touchMode);$('tsm').textContent=OPT.tsm?'TRUE SIMULATION MODE':'';
  $('prog').innerHTML=racers.map(r=>'<i class="'+(r.isMe?'me':'')+'"></i>').join('');
  state='count';setMusic(null);shout('');$('peek').textContent='';
 }
@@ -405,10 +408,15 @@ function ord(n){return n+(n===1?'st':n===2?'nd':n===3?'rd':'th')}
 const key={};let touchMode=matchMedia('(pointer:coarse)').matches;
 addEventListener('keydown',e=>{key[e.code]=true;if(state==='gate'){openGate()}if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)&&state==='race')e.preventDefault();if(state==='race'&&me){if(e.code==='KeyE'||e.code==='Enter')useItem(me);if(e.code==='KeyQ')useJ(me);if(e.code==='KeyF'&&!e.repeat)slap(me)}});
 addEventListener('keyup',e=>key[e.code]=false);
-const tk={};for(const[id,k]of[['tL','L'],['tR','R'],['tS','S'],['tJ','J'],['tI','I'],['tK','K'],['tB','B']]){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();tk[k]=true;if(me&&state==='race'){if(k==='I')useItem(me);if(k==='K')useJ(me);if(k==='B')slap(me)}});for(const ev of['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>tk[k]=false)}
+const tk={};// finger anywhere else on screen: hold = run, slide = steer (a stick that follows your finger)
+const drag={id:null,ax:0,x:0};
+addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||drag.id!==null||e.target.closest('button'))return;if(state!=='race'&&state!=='count')return;drag.id=e.pointerId;drag.ax=drag.x=e.clientX;$('dragHint').classList.remove('on')});
+addEventListener('pointermove',e=>{if(e.pointerId!==drag.id)return;drag.x=e.clientX;const R_=44;if(drag.x-drag.ax>R_)drag.ax=drag.x-R_;if(drag.ax-drag.x>R_)drag.ax=drag.x+R_});
+for(const ev of['pointerup','pointercancel'])addEventListener(ev,e=>{if(e.pointerId===drag.id)drag.id=null});
+for(const[id,k]of[['tJ','J'],['tI','I'],['tK','K'],['tB','B']]){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();tk[k]=true;if(me&&state==='race'){if(k==='I')useItem(me);if(k==='K')useJ(me);if(k==='B')slap(me)}});for(const ev of['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>tk[k]=false)}
 addEventListener('touchstart',()=>{touchMode=true;if(state==='race'||state==='count')$('touch').classList.add('on')},{passive:true});
 let padItemWas=false,padJWas=false,padSWas=false;
-function readInput(){let steer=0,jump=false,sprint=false;if(key.KeyA||key.ArrowLeft||tk.L)steer-=1;if(key.KeyD||key.ArrowRight||tk.R)steer+=1;jump=key.Space||key.KeyW||key.ArrowUp||tk.J;sprint=key.ShiftLeft||key.ShiftRight||key.KeyS||key.ArrowDown||tk.S;
+function readInput(){let steer=0,jump=false,sprint=false;if(key.KeyA||key.ArrowLeft)steer-=1;if(key.KeyD||key.ArrowRight)steer+=1;jump=key.Space||key.KeyW||key.ArrowUp||tk.J;sprint=key.ShiftLeft||key.ShiftRight||key.KeyS||key.ArrowDown;if(drag.id!==null){sprint=true;steer=(drag.x-drag.ax)/44}
  const pads=navigator.getGamepads?navigator.getGamepads():[];for(const p of pads){if(!p)continue;if(Math.abs(p.axes[0])>.2)steer=p.axes[0];if(p.buttons[14]&&p.buttons[14].pressed)steer=-1;if(p.buttons[15]&&p.buttons[15].pressed)steer=1;if(p.buttons[0]&&p.buttons[0].pressed)jump=true;if((p.buttons[7]&&p.buttons[7].value>.3)||(p.buttons[5]&&p.buttons[5].pressed)||(p.buttons[1]&&p.buttons[1].pressed))sprint=true;const it=!!(p.buttons[2]&&p.buttons[2].pressed),jt=!!(p.buttons[3]&&p.buttons[3].pressed),sl=!!(p.buttons[4]&&p.buttons[4].pressed);if(me&&state==='race'){if(it&&!padItemWas)useItem(me);if(jt&&!padJWas)useJ(me);if(sl&&!padSWas)slap(me)}padItemWas=it;padJWas=jt;padSWas=sl}
  return{steer:clamp(steer,-1,1),jump,sprint}}
 
@@ -439,13 +447,13 @@ function special(r){const say=t=>{if(r.isMe)shout(t,1.2)};const nm=SPECIAL[r.id]
  else if(r.id==='peeta'){r.shield=5}
  else{r.boost=2.2}
  say(nm+'!')}
-function slap(r){if(r.done||r.dq)return;r.slaps++;if(r.isMe){sfx.hit();updItem()}
+function slap(r){if(r.done||r.dq)return;if(r.slapHappy>0){r.boost=Math.max(r.boost,.7);if(r.isMe){sfx.hit();shout('SLAP HAPPY SLAP (FREE)',.5)}return}r.slaps++;if(r.isMe){sfx.hit();updItem()}
  if(r.slaps>6){r.dq=true;r.done=true;r.place=99;burst(r.g.position.clone().add(new THREE.Vector3(0,2,0)),50,[0xff2f1f,0xffd400,0x333333,0xffffff],14);r.g.visible=false;if(r.isMe){sfx.boom();shake=1.5;shout('DISQUALIFIED',3);finishT=3}return}
  r.boost=Math.max(r.boost,.7);if(r.isMe)shout('BOOTY SLAP '+r.slaps+'/6',.6)}
 function useJ(r){if(!r.jItem)return;const k=r.jItem.k;r.jItem=null;if(r.isMe){sfx.item();updItem()}const say=t=>{if(r.isMe)shout(t,1.2)};
  if(k==='gslap'){r.boost=Math.max(r.boost,1.4);say('GENTLE SLAP')}
  else if(k==='reins'){for(const o of racers)if(o!==r)o.reins=5;say('TAKE THE REINS!');if(!r.isMe)shout(r.H.jname.toUpperCase()+': TAKE THE REINS',1.2)}
- else if(k==='slaphappy'){r.slapHappy=5;say('SLAP HAPPY!')}
+ else if(k==='slaphappy'){r.slapHappy=5;say('SLAP HAPPY! FREE SLAPS FOR 5 S')}
  else if(k==='cue'){const o=nearest(r,80);if(o){const slot=o.hItem?'hItem':o.jItem?'jItem':null;if(slot){const it=o[slot];o[slot]=null;const mine=slot==='hItem'?'hItem':'jItem';r[mine]=r[mine]||it;say("THAT'S MY CUE: "+it.n);if(o.isMe){shout('ITEM STOLEN',1);updItem()}}else say('NOTHING TO STEAL')}}
  else if(k==='cross'){const o=nearest(r,70,true);say('THROW A CROSS');crossFx(r,o)}
  else if(k==='encourage'){special(r)}
@@ -469,7 +477,11 @@ function useItem(r){if(!r.hItem)return;const k=r.hItem.k;r.hItem=null;if(r.isMe)
  else if(k==='cannon'){let tgt=null;for(const o of racers)if(o!==r&&!o.done&&o.s>r.s&&o.s-r.s<150&&(!tgt||o.s<tgt.s))tgt=o;if(!tgt)tgt=racers.filter(o=>o!==r&&!o.done).sort((a,b)=>b.s-a.s)[0];if(tgt){hit(tgt,1.3,r);burst(tgt.g.position.clone().add(new THREE.Vector3(0,3,0)),26,[0xff2f8e,0xffd400,0x27e5ff,0x7dff5a],9);if(r.isMe)say('CONFETTI!');else if(tgt.isMe)shout('CONFETTI\'D BY '+r.H.name.toUpperCase(),1.2)}}
  else if(k==='barn'){addHaz('barn',r.s-14,r.x);burst(new THREE.Vector3(curve(r.s-14)+r.x,8,-(r.s-14)),10,[0xc0262d,0xffffff],5);say('EMERGENCY BARN!')}
 }
-function updItem(){if(!me)return;$('itemH').textContent=me.hItem?me.hItem.n:'-';$('itemJ').textContent=me.jItem?me.jItem.n:'-';$('hSlap').textContent='BOOTY SLAPS '+Math.min(me.slaps,7)+'/6 (F)'}
+const ICON={blast:'🌈',peek:'👀',curse:'👻',tele:'🌀',reroll:'🎲',cannon:'🎉',barn:'🏚️',special:'⭐',gslap:'✋',reins:'🐎',slaphappy:'👏',cue:'🎱',cross:'✝️',encourage:'📣',concuss:'💫',winrar:'🏆'};
+const JHEAD='<svg width="34" height="34" viewBox="0 0 16 16"><circle cx="8" cy="9.5" r="4.5" fill="#f0c8a0"/><path d="M3 8.5a5 5 0 0 1 10 0z" fill="#ff2f8e"/><rect x="11" y="7.6" width="4" height="1.2" fill="#ff2f8e"/></svg>';
+function slotHTML(it,empty){return it?'<span class="ic">'+(ICON[it.k]||'?')+'</span><small>'+it.n+'</small>':'<span class="ic">'+empty+'</span>'}
+function updItem(){if(!me)return;
+ for(const[el,it,emp]of[[$('itemH'),me.hItem,'🐴'],[$('itemJ'),me.jItem,JHEAD],[$('tI'),me.hItem,'🐴'],[$('tK'),me.jItem,JHEAD]]){el.innerHTML=slotHTML(it,emp);el.classList.toggle('empty',!it)}$('hSlap').textContent='BOOTY SLAPS '+Math.min(me.slaps,7)+'/6 (F)'}
 function hit(r,dur,by){if(r.boost>0||r.stun>0||r.shield>0||r.dq)return;dur*=1-(r.H.wgt||0)*.1;r.stun=dur;r.hits++;if(r.isMe){shake=1;sfx.hit()}
  if(r.id==='pinata'){r.burstT=1.2;const p=r.g.userData.parts;p.trunk.visible=false;p.legs.forEach(l=>l.visible=false);burst(r.g.position.clone().add(new THREE.Vector3(0,2,0)),22,[0x33ddff,0xffd400,0xff3fa4,0x7dff5a],8);r.stun=1.2;if(r.isMe){sfx.pop();shout('PIÑATA DOWN!',1)}}}
 
@@ -501,7 +513,7 @@ function stepRacer(r,dt,inp){
  if(r.slow>0){r.slow-=dt;target*=.55}
  if(r.mud)target*=.55;
  if(r.reins>0){r.reins-=dt;target*=.62}
- if(r.slapHappy>0){r.slapHappy-=dt;target=Math.max(target,H.base*H.sprint);if(((raceT*8)|0)%2&&r.isMe)sfx.jump()}
+ if(r.slapHappy>0){r.slapHappy-=dt;target=Math.max(target,H.base*H.sprint)}
  if(r.posture>0){r.posture-=dt;target=Math.max(target,H.base*H.sprint)}
  if(r.shield>0)r.shield-=dt;
  r.v+=(target-r.v)*Math.min(1,dt*(target>r.v?1.6*(H.acc||1):4));
